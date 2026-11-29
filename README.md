@@ -67,7 +67,7 @@ LoopDropZ, the bigger it gets, the more drop space you have!
 
 <h4>LoopDropZ as your Default WAV Preview App..</h4>
 <div>
-<p>As well as its usual job as a background audio looper, LoopDropZ will happily double as your system's default WAV preview program, providing discreet preview facilities for all your <code>.wav</code> files, so when you click any <code>.wav</code> in Explorer, LoopDropZ launches and plays the sound for you. No window is presented, only a simple tray icon, for the duration of the audio.
+<p>As well as its usual job as a background audio looper, LoopDropZ will happily double as your system's default WAV preview program, providing discrete preview facilities for all your <code>.wav</code> files, so when you click any <code>.wav</code> in Explorer, LoopDropZ launches and plays the sound for you. No window is presented, only a simple tray icon, for the duration of the audio.
 
 </p>
 <p>Before LoopDropZ, I used a console application for this, never quite finding a program simple and unobtrusive enough to be the default system action for my wav file. LoopDropZ handles the role perfectly, even playing multiple overlapping audio files with ease (so long as your sound card can take it - I've launched 100+ files simultaneously, no problems, but what a racket!).
