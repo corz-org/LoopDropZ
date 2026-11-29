@@ -1,4 +1,0 @@
-# Keep every byte exactly as committed. This codebase is CRLF
-# throughout and the build relies on it, so Git must never convert
-# line endings on checkout or checkin, on any platform.
-* -text
