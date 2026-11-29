@@ -1,0 +1,58 @@
+
+     #####    ###     ##  ### ########             ###     ##  ###    ###TM
+   #######  #######   ####### ########           #######   #######  #######
+  ###      ###   ###  ###         ###           ###   ###  ###     ###   ##
+  ###      ###   ###  ##       ###              ###   ###  ##      ###   ##
+   #######  #######   ##      ########    ###    #######   ##        ######
+     #####    ###     ##      ########    ###      ###     ##           ###
+                                                                     #####
+
+  LoopDropZ
+
+  Welcome to LoopDropZ, a simple, reliable drag and drop seamless background
+  audio looper for Windows.
+
+
+  Quick Start:
+
+    There is no installer, simply put LoopDropZ.exe wherever you want. Click it.
+
+
+  Portable use..
+
+      Place your LoopDropZ.ini file** next to LoopDropZ.exe. You're done.
+
+
+  Portable install
+
+      You can start off in portable mode by running LoopDropZ and the "portable"
+      switch (Win+R, and drag in LoopDropZ.exe, type " portable" (no quotes))..
+
+        C:\path\to\LoopDropZ.exe portable
+
+
+  For (loads) more information, see here..
+
+    https://corz.org/windows/software/loopdropz/
+
+  Have fun!
+
+  ;o)
+
+  (c) 2008->tomorrow! corz.org 
+
+
+  **
+  
+  There is one in the distribution you can use. Also..
+
+   After running LoopDropZ, an ini file will be created in your your
+   "Application data" folder, here (XP/2K/etc.)..
+
+     C:\Documents and Settings\<Username>\Application Data\corz\LoopDropZ
+
+   On Vista/Win7/8/10/11/2012/etc., it's here..
+
+     C:\Users\<Username>\AppData\Roaming\corz\LoopDropZ
+
+
