@@ -34,9 +34,6 @@
 
 + Waveform display.
 
-  Right click on the DROP-ZONE and you can select "Show waveform" which will 
-  display the current audio file's waveform.
-  
   Right-click the DROP-ZONE area to toggle waveform display. 
 
 
