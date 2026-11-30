@@ -21,13 +21,24 @@
     https://corz.org/windows/software/loopdropz/
 
 
-  (c) 2007->tomorrow corz.org
+  (c) 2008->tomorrow corz.org
 
     Key..
 
       * Fixes
       ~ Changes
       + New stuff
+
+
+0.9.15
+
++ Waveform display.
+
+  Right click on the DROP-ZONE and you can select "Show waveform" which will 
+  display the current audio file's waveform.
+  
+  Right-click the DROP-ZONE area to toggle waveform display. 
+
 
 
 0.9.0
@@ -63,7 +74,7 @@
   the entire list (same as Ctrl+L or the Tray option) right off the bat.
 
   This could be useful in a scenario where LoopDropZ has been employed to
-  loop an audio file, or group of audio files, which may at some time in
+  loop and audio file, or group of audio files, which may at some time in
   the future be updated.
 
   Rather than load the file into memory and pass it to the Windows API to

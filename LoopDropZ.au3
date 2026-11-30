@@ -1,5 +1,5 @@
-global $version = "0.9.0"
-#AutoIt3Wrapper_Res_Fileversion=0.9.0
+global $version = "0.9.15"
+#AutoIt3Wrapper_Res_Fileversion=0.9.15
 
 #cs
 
@@ -36,6 +36,7 @@ global $special_build = ""
 
 #Include "Includes\corzShared.au3"
 #Include "Includes\corzWelcome.au3"
+#Include "Includes\WaveformDisplay.au3"
 
 AutoItSetOption("GUIOnEventMode", 1)
 AutoItSetOption("GUICoordMode", 0)
@@ -420,6 +421,8 @@ func MakeGUI()
 	GUICtrlSetResizing($combo_wav_file, $gui_dockall + $gui_dockright)
 	GUICtrlSetResizing($but_playstop, $gui_dockright + $gui_dockwidth + $gui_dockheight + $gui_docktop)
 
+	Wave_Init($LoopZGUI, $lab_dropzone, $ini_path, $app_name)
+
 	SetShowTips()
 	CheckSize()
 
@@ -717,7 +720,6 @@ endfunc
 ; Loop an audio file..
 ;
 func LoopSound($file, $noloop = false, $sync = false)
-
 	debug("LoopSound(" & $file & "," & $noloop  & "," & $sync & ")...", @ScriptLineNumber, 5);debug
 
 	local $loop = true
@@ -725,6 +727,7 @@ func LoopSound($file, $noloop = false, $sync = false)
 	AdlibUnRegister("ResetTitle")
 	DllCall("winmm.dll", "int", "PlaySoundA", "int", 0, "int", 0, "int", $SND_PURGE)
 	GetSoundInfo($file)
+	Wave_NotifyFile($file)
 	local $show_time = $wav_lenm
 	local $memory = GetFreeMem()
 	if $wav_size >= $memory then
@@ -778,7 +781,6 @@ l "B:\Archive\Entrainment\[Presets]\Brainwave Generator\deepend.wav" "B:\Archive
 ; shortened at the expense of CPU, I guess.
 
 func SimpleLayer($file_array)
-
 	debug("SimpleLayer()...", @ScriptLineNumber, 5);debug
 
 	if not IsArray($file_array) then return false
@@ -852,6 +854,7 @@ func LoopList()
 			local $lsnd = _SoundOpen($lpath)
 			SetInfoTitle(" " & Chr(187) & Chr(187) & " Loop List: " & $i & " of " & $llist[0] & ": " & _
 				CleanName($lpath) & "  [" & _SoundLength($lsnd) & "] " & Chr(171) & Chr(171), _SoundLength($lsnd, $SOUND_MODE_MS))
+			Wave_NotifyFile($lpath)
 			_SoundPlay($lsnd)
 			while _SoundPos($lsnd, $SOUND_MODE_MS) < _SoundLength($lsnd, $SOUND_MODE_MS)
 				Sleep(100)
@@ -920,15 +923,14 @@ endfunc
 
 
 func UpdateSound($startup = false)
-
 	debug("UpdateSound(startup: " & $startup & ")...", @ScriptLineNumber, 5);debug
 
 	local $file = GUICtrlRead($combo_wav_file)
 	debug("$file: " & $file, @ScriptLineNumber, 7);debug
-
 	if not FileExists($file) or GetExtension($file) <> "wav" then
 		SetInfoTitle(" No such wav file! ", $info_time)
 		WipeSingleComboItem($combo_wav_file, "wav_file")
+		Wave_NotifyFile("")
 		return false
 	endif
 
@@ -936,6 +938,7 @@ func UpdateSound($startup = false)
 	if $startup then
 		if $state = "Stopped" then
 			SetInfoTitle(" [" & $state & "]", $info_time)
+			Wave_NotifyFile($file)
 			return
 		endif
 		if $state = "Playing" then $noloop = true
@@ -1010,6 +1013,7 @@ func SetDropOff()
 	GUICtrlSetState($lab_wav_file, $gui_nodropaccepted)
 	GUICtrlSetState($combo_wav_file, $gui_nodropaccepted)
 	GUICtrlSetState($but_playstop, $gui_nodropaccepted)
+	Wave_SetDrop(false)
 endfunc
 
 func SetDropOn()
@@ -1019,6 +1023,7 @@ func SetDropOn()
 	GUICtrlSetState($lab_wav_file, $gui_dropaccepted)
 	GUICtrlSetState($combo_wav_file, $gui_dropaccepted)
 	GUICtrlSetState($but_playstop, $gui_dropaccepted)
+	Wave_SetDrop(true)
 	SetFlashOff()
 endfunc
 
@@ -1271,10 +1276,12 @@ endfunc
 
 func ResizeCheckSize()
 	CheckSize()
+	Wave_NotifyResize()
 endfunc
 
 func PrimaryUPCheckSize()
 	CheckSize()
+	Wave_NotifyResize()
 endfunc
 
 
@@ -1649,6 +1656,7 @@ func SetShowTips()
 			GUICtrlSetTip($i, "")
 		next
 	endif
+	Wave_ApplyTips($show_tips = $ON)
 endfunc
 
 func ToggleShowTips()
@@ -2150,6 +2158,7 @@ func OpenWAV()
 		BuildCombo($combo_wav_file, "wav_file")
 		ControlCommand($LoopZGUI, "", $combo_wav_file, "selectString", $open_file)
 		IniWrite($ini_path, $app_name, "wavs_folder", GetParent($open_file))
+		Wave_NotifyFile($open_file)
 	endif
 endfunc
 
@@ -2166,6 +2175,7 @@ func OpenWAVfolder()
 	endif
 	if $current then
 		ControlCommand($LoopZGUI, "", $combo_wav_file, "selectString", $current)
+		Wave_NotifyFile($current)
 	endif
 endfunc
 
@@ -2178,6 +2188,7 @@ func ImportWAVFolder($dir, $do_recurse = true)
 		next
 		BuildCombo($combo_wav_file, "wav_file")
 		ControlCommand($LoopZGUI, "", $combo_wav_file, "selectString", $list_o_wavs[1])
+		Wave_NotifyFile($list_o_wavs[1])
 	endif
 endfunc
 
@@ -2380,8 +2391,6 @@ endfunc
 
 
 
-
-
 func TrayQuit()
 	DoQuit()
 endfunc
@@ -2401,11 +2410,10 @@ func DoQuit($x=0)
 
 	FileDelete(@TempDir & "\About.gif")
 	VersionCheckOnline($app_name, $versioncheck_url, $download_url, $ini_path, $app_name, $my_version)
+	Wave_Shutdown()
 	GUIDelete($LoopZGUI)
 	exit $x
 endfunc
-
-
 
 
 
@@ -2467,9 +2475,7 @@ endfunc
 ;#AutoIt3Wrapper_Res_Field=Build|DEBUG
 
 
-
 ; Run pre- & post-compile tasks elevated..
-;
 #AutoIt3Wrapper_Run_Before_Admin=Y
 #AutoIt3Wrapper_Run_After_Admin=Y
 
@@ -2505,7 +2511,6 @@ endfunc
 #AutoIt3Wrapper_Run_After=copy ".\Resources\About This Folder.txt" 	"..\LoopDropZ\Info\About This Folder.txt"
 #AutoIt3Wrapper_Run_After=copy ".\LICENSE" 		                      "..\LoopDropZ\LICENSE"
 
-
 ; Zip and multi-hash (MD5+SHA1) the distro for release..
 ; NOTE: The 7z and checksum program directories are in my %PATH% (System Properties >> Advanced >> Environment Variables).
 #AutoIt3Wrapper_Run_After=del /f /q "..\LoopDropZ.zip"
@@ -2513,34 +2518,13 @@ endfunc
 #AutoIt3Wrapper_Run_After=7z.exe a -mx7 -tzip "..\LoopDropZ.zip" "..\LoopDropZ\"
 #AutoIt3Wrapper_Run_After=checksum.exe cq-t-h "..\LoopDropZ.zip"
 
-
 ; Backup this version of the source files to BackUp.zip..
 #AutoIt3Wrapper_Run_After=7z.exe a -mx7 -tzip ".\BackUp\BackUp.zip" ".\%scriptfile% - %fileversion%.au3"
 #AutoIt3Wrapper_Run_After=7z.exe a -mx7 -tzip ".\BackUp\BackUp.zip" ".\%scriptfile% - %fileversion%_stripped.au3"
-
 
 ; Finally, remove the (now-zipped) source files..
 #AutoIt3Wrapper_Run_After=del /f /q ".\%scriptfile% - %fileversion%.au3"
 #AutoIt3Wrapper_Run_After=del /f /q ".\%scriptfile% - %fileversion%_stripped.au3"
 
-
-
-
-
-#cs
-
-Some tests..
-
-
-l "B:\Archive\Entrainment\[Presets]\Brainwave Generator\chant.wav"  "B:\Archive\Entrainment\[Presets]\Brainwave Generator\primal7.wav" "B:\Archive\Entrainment\[Presets]\Brainwave Generator\metadrop.wav"
-
-layer "B:\Archive\Entrainment\[Presets]\Brainwave Generator\chant.wav"  "B:\Archive\Entrainment\[Presets]\Brainwave Generator\primal7.wav" "B:\Archive\Entrainment\[Presets]\Brainwave Generator\metadrop.wav"
-
-p "B:\Archive\Entrainment\[Presets]\Brainwave Generator\chant.wav"
-
-p "B:\Archive\Entrainment\[Presets]\Brainwave Generator\metadrop.wav"
-
-
-#ce
 
 #EndRegion

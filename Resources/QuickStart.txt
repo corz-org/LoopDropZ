@@ -39,7 +39,7 @@
 
   ;o)
 
-  (c) 2008->tomorrow! corz.org 
+  (c) 2008->tomorrow corz.org 
 
 
   **
