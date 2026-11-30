@@ -180,7 +180,7 @@ Do stuff!
 </p>
 <blockquote>
 <div>
-<img src="https://corz.org/windows/software/loopdropz/img/LoopDropZ-Waveform-display.webp" alt="LoopDropZ showing the waveform in the drop zone" title="LoopDropZ showing the waveform in the drop zone" />
+<img src="https://corz.org/windows/software/loopdropz/img/LoopDropZ-Waveform-display.webp?v=2" alt="LoopDropZ showing the waveform in the drop zone" title="LoopDropZ showing the waveform in the drop zone" />
 </div>
 </blockquote>
 <p>You will also notice that the play button can be clicked with your mouse butted hard up against the right-edge of the desktop. The bottom of your desktop is also enabled for overlapping, so you can resize LoopDropZ down to *tiny*, and drag it to the bottom right-hand corner of your desktop - the window will "suck-in", and you should have a drop-box that is a) a total-no-brainer to drag into, and b) can have its button pressed with your mouse butted into the corner of your screen. If you have a lot of wavs to review, I guarantee this will save you a HUGE amount of time.
