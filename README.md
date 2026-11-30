@@ -176,6 +176,13 @@ Do stuff!
 
 </p>
 <p>Like most of my programs, if you place the main window over any edge of your desktop, it will snap exactly to the edge. Because of LoopDropZ's intended usage, and the fact that you can't drag onto window <em>borders</em>, this behaviour is slightly modified for the right-hand and bottom edges of the desktop. With LoopDropZ, if you drag the window <em>just</em> over the right-edge of your desktop, it will be sucked-in, and position itself <i>over</i> the edge of the desktop, so that the area directly under the edge accepts a drag &amp; drop..
+  
+	<div class="clear-small"></div>
+	<blockquote>
+	<div class="blockquote centered">
+		<img src="img/LoopDropZ-Waveform-display.webp" id="img-LoopDropZ-waveform" alt="LoopDropZ showing the waveform in the drop zone" title="LoopDropZ showing the waveform in the drop zone" />
+	</div>
+	</blockquote>
 
 </p>
 <p>You will also notice that the play button can be clicked with your mouse butted hard up against the right-edge of the desktop. The bottom of your desktop is also enabled for overlapping, so you can resize LoopDropZ down to *tiny*, and drag it to the bottom right-hand corner of your desktop - the window will "suck-in", and you should have a drop-box that is a) a total-no-brainer to drag into, and b) can have its button pressed with your mouse butted into the corner of your screen. If you have a lot of wavs to review, I guarantee this will save you a HUGE amount of time.
