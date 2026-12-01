@@ -6,7 +6,7 @@
 #include <WindowsNotifsConstants.au3>
 #include <FileConstants.au3>
 
-global $waveform_display_version = "1.3.5"
+global $waveform_display_version = "1.3.6"
 
 global const $WAVE_COLUMNS = 1200
 global const $WAVE_PROBES = 16
@@ -16,6 +16,7 @@ global const $WAVE_CENTER = 0xFFBDBDBD
 global const $WAVE_CAPTION_COLOR = 0xFF808080
 global const $WAVE_FONT = "Segoe UI"
 global const $WAVE_TIP = "Waveform view. Right-click to switch back to DROP-ZONE text. Drops work in both views."
+global const $DROP_TIP = " You can drag and drop wav files *anywhere* onto LoopDropZ. " & @LF & " The window resizes real small, too, so you can keep it away in the corner."
 global const $WAVE_INI_KEY = "wave_view"
 global const $WAVE_TEXT = "DROP-ZONE"
 global const $WAVE_FONTNAME = "Arial Black"
@@ -53,6 +54,7 @@ global $wave_ini_path = ""
 global $wave_ini_section = ""
 global $wave_mode = false
 global $wave_pending = false
+global $wave_tips = true
 global $wave_gdiplus = false
 global $wave_bitmap = 0
 global $wave_signature = ""
@@ -179,8 +181,9 @@ endfunc
 
 ; Performs a requested view switch shortly after the click completes, so
 ; no paint lands while click handling is still in flight. Reads
-; $wave_pending, writes $wave_mode and the ini key. Skips quietly if the
-; window is already gone. Returns nothing, fires once per request.
+; $wave_pending, writes $wave_mode and the ini key. Refreshes the drop
+; zone tip for the new view from $wave_tips. Skips quietly if the window
+; is already gone. Returns nothing, fires once per request.
 func Wave_ApplyPending()
 	AdlibUnRegister("Wave_ApplyPending")
 	if $wave_gui = 0 or not WinExists($wave_gui) then return
@@ -197,6 +200,7 @@ func Wave_ApplyPending()
 		Wave_ApplyView()
 		Wave_ClearImage()
 	endif
+	Wave_ApplyTips($wave_tips)
 endfunc
 
 ; Flips the label between bitmap and text form. Takes true for wave
@@ -247,15 +251,19 @@ func Wave_SetDrop($accept)
 endfunc
 
 ; Mirrors the tooltip preference onto the label. Call from SetShowTips
-; with ($show_tips = $ON). Shows the wave tip in wave view, leaves the
-; main tip alone in text view, clears when tips are off. Returns nothing.
-; Ignored before Wave_Init.
+; with ($show_tips = $ON). Shows the wave tip in wave view, the drop
+; zone tip in text view, clears when tips are off. Remembers $show in
+; $wave_tips so the view switch worker restores the right tip. Returns
+; nothing. Ignored before Wave_Init.
 func Wave_ApplyTips($show)
+	$wave_tips = $show
 	if $wave_label = 0 then return
 	if not $show then
 		GUICtrlSetTip($wave_label, "")
 	elseif $wave_mode then
 		GUICtrlSetTip($wave_label, $WAVE_TIP)
+	else
+		GUICtrlSetTip($wave_label, $DROP_TIP)
 	endif
 endfunc
 

@@ -30,6 +30,18 @@
       + New stuff
 
 
+0.9.19
+
+* Fixed the tooltip in the dropzone; it will now switch correctly with the 
+  current view mode (waveform or drop-zone text).
+  
+* Fixed volume control starting from stale level if you used system mixer to 
+  alter the volume.
+
+~ Improved/added tooltips.
+
+  
+
 0.9.15
 
 + Waveform display.

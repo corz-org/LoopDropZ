@@ -1,5 +1,5 @@
-global $version = "0.9.15"
-#AutoIt3Wrapper_Res_Fileversion=0.9.15
+global $version = "0.9.19"
+#AutoIt3Wrapper_Res_Fileversion=0.9.19
 
 #cs
 
@@ -1643,8 +1643,7 @@ endfunc
 
 func SetShowTips()
 	if $show_tips = $ON then
-		GUICtrlSetTip($lab_dropzone, " You can drag and drop wav files *anywhere* onto LoopDropZ. " & $MSG_LF & _
-								" The window resizes real small, too, so you can keep it away in the corner.")
+		GUICtrlSetTip($lab_dropzone, $DROP_TIP)
 		GUICtrlSetTip($lab_wav_file, " WAV File input. Drag wav files and folders of wav files onto here." & $MSG_LF & _
 																	" NOTE: You can drag and drop anywhere on LoopDropZ. ")
 		GUICtrlSetTip($combo_wav_file, " This drop-down stores all the wav files you've played." & $MSG_LF & _
@@ -1965,11 +1964,26 @@ func HK_WAVVolumeBigDOWN()
 endfunc
 
 
+; Reads the live system wave level for stepping volume keys. Queries the
+; default output device and averages both channels into 0-100. Returns
+; the cached value on any read failure so stepping never breaks. Called
+; once per key press from NotifyVolume.
+func GetWaveVolume()
+	local $result = DllCall("winmm.dll", "uint", "waveOutGetVolume", "hwnd", -1, "dword*", 0)
+	if @error or $result[0] <> 0 then return $wav_volume
+	local $both = $result[2]
+	local $pct = Int((BitAND($both, 0xFFFF) + BitAND(BitShift($both, 16), 0xFFFF)) / 2 / 655.35 + 0.5)
+	if $pct < 0 or $pct > 100 then return $wav_volume
+	return $pct
+endfunc
+
+
 ; Shows a brief volume notice in the title, then puts back the title
 ; showing before it. Uses its own timer and texts, apart from the
 ; shared SetInfoTitle path, so looping titles and keep_file_in_title
 ; survive the notice. Repeat presses extend the notice, restoring once.
 func NotifyVolume($step)
+	$wav_volume = GetWaveVolume()
 	$wav_volume += $step
 	if $wav_volume > 100 then $wav_volume = 100
 	if $wav_volume < 0 then $wav_volume = 0
@@ -2430,7 +2444,7 @@ endfunc
 
 ;::dev::..
 ; If you want your binary NOW, comment this out..
-#AutoIt3Wrapper_Run_Au3Stripper=N
+#AutoIt3Wrapper_Run_Au3Stripper=Y
 
 ; See the notes above debug() for what /rsln does.
 #Au3Stripper_Parameters=/StripOnly /rsln
@@ -2486,6 +2500,8 @@ endfunc
 #AutoIt3Wrapper_Run_Before=taskkill /F /T /IM LoopDropZ.exe
 ; But if you do, copying your new binary over (below) probably won't work.
 
+#AutoIt3Wrapper_Run_Before=del /f /q "..\LoopDropZ.zip"
+#AutoIt3Wrapper_Run_Before=del /f /q "..\LoopDropZ.hash"
 
 ; Tasks to perform AFTER compilation.
 
@@ -2505,16 +2521,13 @@ endfunc
 #AutoIt3Wrapper_Run_After=mkdir "..\LoopDropZ\Info"
 
 ; Latest ini FYI..
-#AutoIt3Wrapper_Run_After=copy ".\Itstory.txt" 							        "..\LoopDropZ\Info\Itstory.txt"
 #AutoIt3Wrapper_Run_After=copy ".\Resources\QuickStart.txt" 			  "..\LoopDropZ\QuickStart.txt"
 #AutoIt3Wrapper_Run_After=copy ".\Resources\LoopDropZ.ini" 				  "..\LoopDropZ\Info\LoopDropZ.ini"
-#AutoIt3Wrapper_Run_After=copy ".\Resources\About This Folder.txt" 	"..\LoopDropZ\Info\About This Folder.txt"
 #AutoIt3Wrapper_Run_After=copy ".\LICENSE" 		                      "..\LoopDropZ\LICENSE"
 
 ; Zip and multi-hash (MD5+SHA1) the distro for release..
 ; NOTE: The 7z and checksum program directories are in my %PATH% (System Properties >> Advanced >> Environment Variables).
-#AutoIt3Wrapper_Run_After=del /f /q "..\LoopDropZ.zip"
-#AutoIt3Wrapper_Run_After=del /f /q "..\LoopDropZ.hash"
+
 #AutoIt3Wrapper_Run_After=7z.exe a -mx7 -tzip "..\LoopDropZ.zip" "..\LoopDropZ\"
 #AutoIt3Wrapper_Run_After=checksum.exe cq-t-h "..\LoopDropZ.zip"
 
