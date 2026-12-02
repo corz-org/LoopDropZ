@@ -30,13 +30,41 @@
       + New stuff
 
 
+0.9.20
+
+  * Preview fallback keeps the Abort tray item until the sound ends, instead of 
+    deleting it before the blocking playback.
+  
+  * Sound functions now skip files the sound opener refuses, so bad files no 
+    longer feed bad handles into player, info and status calls.
+  
+  ~ Simple Layering stops polling dead layer slots, and quits cleanly when no 
+    file in the set can be opened.
+  
+  * GetSoundInfo reports a blank length for unopenable files instead of an
+    incorrect one.
+  
+  * Waveform redraw checks the graphics handle before drawing, and bails out 
+    cleanly if it is missing.
+
+
+
+0.9.19
+
+* Fixed the tooltip in the dropzone; it will now switch correctly with the 
+  current view mode (waveform or drop-zone text).
+  
+* Fixed volume control starting from stale level if you used system mixer to 
+  alter the volume.
+
+~ Improved/added tooltips.
+
+  
+
 0.9.15
 
 + Waveform display.
 
-  Right click on the DROP-ZONE and you can select "Show waveform" which will 
-  display the current audio file's waveform.
-  
   Right-click the DROP-ZONE area to toggle waveform display. 
 
 
